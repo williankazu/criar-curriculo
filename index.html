@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criador de Currículo Profissional</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="https://unpkg.com/docx@7.8.2/build/index.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="main-container">
+            <div class="columns is-gapped is-multiline">
+                <!-- Editor Section -->
+                <div class="column is-5-desktop is-12-tablet editor-section">
+                    <h1 class="title has-text-centered">
+                        <i class="fas fa-file-alt"></i> Criador de Currículo
+                    </h1>
+
+                    <div class="action-buttons">
+                        <button class="button is-primary is-fullwidth mb-3" onclick="gerarPDF()">
+                            <i class="fas fa-file-pdf"></i>&nbsp; Salvar como PDF
+                        </button>
+                        <button class="button is-success is-fullwidth mb-3" onclick="gerarDOC()">
+                            <i class="fas fa-file-word"></i>&nbsp; Salvar como DOC
+                        </button>
+                        <button class="button is-warning is-fullwidth mb-3" onclick="limparFormulario()">
+                            <i class="fas fa-eraser"></i>&nbsp; Limpar Tudo
+                        </button>
+                    </div>
+
+                    <!-- Informações Pessoais -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-user"></i> Informações Pessoais
+                        </h3>
+                        <div class="field">
+                            <label class="label">Nome Completo</label>
+                            <input class="input" type="text" id="nome" placeholder="João da Silva" oninput="atualizarPreview()">
+                        </div>
+                        <div class="field">
+                            <label class="label">Cargo/Profissão</label>
+                            <input class="input" type="text" id="cargo" placeholder="Desenvolvedor Full Stack" oninput="atualizarPreview()">
+                        </div>
+                        <div class="field">
+                            <label class="label">Email</label>
+                            <input class="input" type="email" id="email" placeholder="joao@email.com" oninput="atualizarPreview()">
+                        </div>
+                        <div class="field">
+                            <label class="label">Telefone</label>
+                            <input class="input" type="tel" id="telefone" placeholder="(11) 98765-4321" oninput="atualizarPreview()">
+                        </div>
+                        <div class="field">
+                            <label class="label">Localização</label>
+                            <input class="input" type="text" id="localizacao" placeholder="São Paulo, SP" oninput="atualizarPreview()">
+                        </div>
+                        <div class="field">
+                            <label class="label">LinkedIn (opcional)</label>
+                            <input class="input" type="text" id="linkedin" placeholder="linkedin.com/in/joaosilva" oninput="atualizarPreview()">
+                        </div>
+                    </div>
+
+                    <!-- Resumo Profissional -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-align-left"></i> Resumo Profissional
+                        </h3>
+                        <div class="field">
+                            <textarea class="textarea" id="resumo" rows="4" placeholder="Breve descrição sobre você e sua experiência profissional..." oninput="atualizarPreview()"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Experiência -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-briefcase"></i> Experiência Profissional
+                        </h3>
+                        <div id="experiencias-container"></div>
+                        <button class="button is-link is-light add-item-btn" onclick="adicionarExperiencia()">
+                            <i class="fas fa-plus"></i>&nbsp; Adicionar Experiência
+                        </button>
+                    </div>
+
+                    <!-- Educação -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-graduation-cap"></i> Educação
+                        </h3>
+                        <div id="educacao-container"></div>
+                        <button class="button is-link is-light add-item-btn" onclick="adicionarEducacao()">
+                            <i class="fas fa-plus"></i>&nbsp; Adicionar Educação
+                        </button>
+                    </div>
+
+                    <!-- Habilidades -->
+                    <div class="form-section">
+                        <h3 class="form-section-title">
+                            <i class="fas fa-star"></i> Habilidades
+                        </h3>
+                        <div class="field">
+                            <label class="label">Habilidades (separadas por vírgula)</label>
+                            <textarea class="textarea" id="habilidades" rows="3" placeholder="JavaScript, Python, React, Node.js, SQL..." oninput="atualizarPreview()"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Section -->
+                <div class="column is-7-desktop is-12-tablet preview-section">
+                    <h2 class="title has-text-centered mb-5">Pré-visualização</h2>
+                    <div id="cv-preview" class="cv-preview">
+                        <!-- Header -->
+                        <div class="cv-header">
+                            <h1 id="preview-nome">Seu Nome</h1>
+                            <div class="subtitle" id="preview-cargo">Sua Profissão</div>
+                            <div class="cv-contact">
+                                <span id="preview-email-container"></span>
+                                <span id="preview-telefone-container"></span>
+                                <span id="preview-localizacao-container"></span>
+                                <span id="preview-linkedin-container"></span>
+                            </div>
+                        </div>
+
+                        <!-- Resumo -->
+                        <div id="preview-resumo-section" class="cv-section" style="display: none;">
+                            <div class="cv-section-title">Resumo Profissional</div>
+                            <p id="preview-resumo" class="cv-item-description"></p>
+                        </div>
+
+                        <!-- Experiência -->
+                        <div id="preview-experiencia-section" class="cv-section" style="display: none;">
+                            <div class="cv-section-title">Experiência Profissional</div>
+                            <div id="preview-experiencias"></div>
+                        </div>
+
+                        <!-- Educação -->
+                        <div id="preview-educacao-section" class="cv-section" style="display: none;">
+                            <div class="cv-section-title">Educação</div>
+                            <div id="preview-educacao"></div>
+                        </div>
+
+                        <!-- Habilidades -->
+                        <div id="preview-habilidades-section" class="cv-section" style="display: none;">
+                            <div class="cv-section-title">Habilidades</div>
+                            <div id="preview-habilidades"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./script.js"></script>
+</body>
+</html>
